@@ -3,8 +3,8 @@
 읽은 책의 **제목 · 저자 · 별점 · 독서 상태 · 감상평**을 기록하는 React SPA입니다.
 Supabase를 원격 DB로 사용하며, 책 기록 1종류에 대한 **등록 / 조회 / 수정 / 삭제(CRUD)** 를 제공합니다.
 
-- 배포 URL: `https://<배포 후 주소 입력>.vercel.app`
-- GitHub: `https://github.com/<아이디>/book-log`
+- 배포 URL: https://book-log-ai-sw1-2.vercel.app
+- GitHub: https://github.com/lstldg77-gif/-ai-sw1-2
 
 ---
 
