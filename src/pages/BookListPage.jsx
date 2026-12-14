@@ -5,17 +5,13 @@ import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
 import FilterBar from '../components/FilterBar';
 import PageHeader from '../components/PageHeader';
-import Toast from '../components/Toast';
 import { useBooks } from '../hooks/useBooks';
-import { useFlashMessage } from '../hooks/useFlashMessage';
 import { filterAndSortBooks } from '../lib/books';
 
 /** /books : 목록 + 필터/검색/정렬 */
 export default function BookListPage() {
   // 서버 데이터 상태 (커스텀 훅)
   const { books, loading, error, refetch } = useBooks();
-  // 삭제 후 이동해 왔을 때의 알림 메시지
-  const [flash, clearFlash] = useFlashMessage();
 
   // UI 상태 (이 페이지에서만 쓰므로 페이지에 둔다)
   const [status, setStatus] = useState('all');
@@ -45,8 +41,6 @@ export default function BookListPage() {
 
   return (
     <>
-      {flash && <Toast message={flash} onClose={clearFlash} />}
-
       <PageHeader
         title="책 목록"
         description="지금까지 기록한 책을 모아 봅니다."

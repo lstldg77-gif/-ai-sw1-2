@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
+import ThemeToggle from './ThemeToggle';
 
 const NAV_ITEMS = [
   { to: '/', label: '홈', end: true },
@@ -28,6 +29,7 @@ export default function Layout() {
                 {item.label}
               </NavLink>
             ))}
+            <ThemeToggle />
           </nav>
         </div>
       </header>

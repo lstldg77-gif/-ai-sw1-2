@@ -5,9 +5,8 @@ import Button from '../components/Button';
 import ErrorState from '../components/ErrorState';
 import StarRating from '../components/StarRating';
 import StatusBadge from '../components/StatusBadge';
-import Toast from '../components/Toast';
+import { useToast } from '../contexts/ToastContext';
 import { useBookDetail } from '../hooks/useBookDetail';
-import { useFlashMessage } from '../hooks/useFlashMessage';
 import { deleteBook } from '../lib/booksApi';
 import { formatDate } from '../lib/books';
 
@@ -16,7 +15,7 @@ export default function BookDetailPage() {
   const { id } = useParams(); // 라우트 파라미터
   const navigate = useNavigate();
   const { book, loading, error, refetch } = useBookDetail(id);
-  const [flash, clearFlash] = useFlashMessage(); // 등록/수정 성공 알림
+  const { showToast } = useToast(); // 전역 알림
 
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
@@ -29,17 +28,17 @@ export default function BookDetailPage() {
     try {
       await deleteBook(book.id);
       // 삭제 성공 → 목록으로 이동 (목록은 새로 마운트되며 최신 데이터를 다시 불러온다)
-      navigate('/books', { replace: true, state: { flash: '기록이 삭제되었습니다.' } });
+      showToast('기록이 삭제되었습니다.');
+      navigate('/books', { replace: true });
     } catch (err) {
       setDeleteError(err);
       setDeleting(false);
+      showToast('삭제에 실패했습니다.', 'error');
     }
   }
 
   return (
     <>
-      {flash && <Toast message={flash} onClose={clearFlash} />}
-
       <div className="back-link">
         <Button to="/books" variant="ghost" size="sm">
           ← 목록으로

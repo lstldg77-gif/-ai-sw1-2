@@ -53,12 +53,14 @@ book-log/
 │  │  ├─ Layout.jsx         # 공통 헤더/네비게이션 + <Outlet/>
 │  │  ├─ Button  Card  Input  TextArea  Select  FormField
 │  │  ├─ Loading  ErrorState  EmptyState  AsyncView  Toast
-│  │  ├─ PageHeader  StarRating  StatusBadge  StatCard
+│  │  ├─ PageHeader  StarRating  StatusBadge  StatCard  ThemeToggle
 │  │  └─ BookCard  BookList  BookForm  FilterBar
+│  ├─ contexts/             # 전역 상태 (보너스 과제)
+│  │  ├─ ToastContext.jsx   # 전역 알림: useToast().showToast()
+│  │  └─ ThemeContext.jsx   # 라이트/다크 테마: useTheme()
 │  ├─ hooks/                # 커스텀 훅
 │  │  ├─ useBooks.js        # 목록 조회 (loading/error/refetch)
-│  │  ├─ useBookDetail.js   # id 로 상세 조회
-│  │  └─ useFlashMessage.js # 페이지 이동 후 알림 메시지
+│  │  └─ useBookDetail.js   # id 로 상세 조회
 │  └─ lib/                  # React 와 무관한 로직
 │     ├─ supabaseClient.js  # Supabase 클라이언트 생성
 │     ├─ booksApi.js        # CRUD 함수
@@ -132,13 +134,15 @@ npm run preview
 | --- | --- |
 | 라우트 5개 이상 + 목록/상세 + 404 | `App.jsx` (7개) |
 | 공통 레이아웃(헤더/네비) | `components/Layout.jsx` |
-| 재사용 컴포넌트 8개 이상 | `components/` (20개) |
+| 재사용 컴포넌트 8개 이상 | `components/` (21개) |
 | 로딩/에러/빈 상태 통일 | `AsyncView` → `Loading` / `ErrorState` / `EmptyState` |
-| 커스텀 훅 분리 | `useBooks`, `useBookDetail(id)`, `useFlashMessage` |
+| 커스텀 훅 분리 | `useBooks`, `useBookDetail(id)`, `useToast`, `useTheme` |
 | Supabase 원격 CRUD | `lib/booksApi.js` |
 | 폼 검증 + 에러 표시 + 제출 중 상태 + 실패 표시 | `components/BookForm.jsx`, `lib/validateBook.js` |
 | 상태 변경 → 렌더링 변화 (3곳 이상) | ① 필터/검색/정렬 → 목록 변경 ② 폼 입력 → 미리보기 카드 변경 ③ 저장·삭제 성공 → 토스트 알림 ④ 별점 hover/클릭 → 별 표시 변경 |
 | `.env` 비공개 | `.gitignore` |
+| ⭐ 보너스: 전역 상태 (알림) | `contexts/ToastContext.jsx` — 어느 컴포넌트에서든 `showToast()`, 페이지 이동 후에도 알림 유지 |
+| ⭐ 보너스: 전역 상태 (테마) | `contexts/ThemeContext.jsx` — 헤더 🌙/☀️ 버튼으로 다크 모드, `localStorage` 저장 |
 
 ## 🧪 동작 시나리오
 

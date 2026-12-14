@@ -3,6 +3,7 @@ import AsyncView from '../components/AsyncView';
 import BookForm from '../components/BookForm';
 import Button from '../components/Button';
 import PageHeader from '../components/PageHeader';
+import { useToast } from '../contexts/ToastContext';
 import { useBookDetail } from '../hooks/useBookDetail';
 import { updateBook } from '../lib/booksApi';
 
@@ -10,11 +11,13 @@ import { updateBook } from '../lib/booksApi';
 export default function BookEditPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const { book, loading, error, refetch } = useBookDetail(id);
 
   async function handleUpdate(values) {
     await updateBook(id, values);
-    navigate(`/books/${id}`, { replace: true, state: { flash: '수정 내용이 저장되었습니다.' } });
+    showToast('수정 내용이 저장되었습니다.');
+    navigate(`/books/${id}`, { replace: true });
   }
 
   return (

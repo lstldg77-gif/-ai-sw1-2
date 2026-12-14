@@ -5,6 +5,14 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>북로그 - 나의 독서 기록</title>
+    <script>
+      // React 가 뜨기 전에 저장된 테마를 먼저 적용해서, 새로고침 시 흰 화면이 번쩍이는 것을 막는다
+      try {
+        var t = localStorage.getItem('book-log-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

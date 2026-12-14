@@ -112,6 +112,52 @@ children() ────▶ 실제 데이터 화면        (성공)
 | --- | --- | --- | --- | --- |
 | 1 | 상태 탭 클릭 / 검색어 입력 / 정렬 변경 | `status`, `query`, `sort` | 카드 목록과 "N권 표시" 개수 | `BookListPage.jsx` |
 | 2 | 폼 입력 | `values` | 오른쪽 미리보기 카드, 글자 수 | `BookForm.jsx` |
-| 3 | 저장/삭제 성공 | `flash` | 토스트 알림이 떴다가 3초 후 사라짐 | `useFlashMessage.js`, `Toast.jsx` |
+| 3 | 저장/삭제 성공 | 전역 `toasts` | 토스트 알림이 떴다가 3초 후 사라짐 | `ToastContext.jsx`, `Toast.jsx` |
 | 4 | 별에 마우스 올림 / 클릭 | `hovered`, `rating` | 별 색칠 | `StarRating.jsx` |
 | 5 | 제출 클릭 | `submitting` | 버튼 스피너 + 비활성화 | `BookForm.jsx` |
+| 6 | 🌙/☀️ 버튼 클릭 | 전역 `theme` | 앱 전체 색상이 다크/라이트로 변경 | `ThemeContext.jsx`, `ThemeToggle.jsx` |
+
+---
+
+## ⭐ 보너스: 전역 상태(Context)는 언제, 왜 쓰나?
+
+### 지역 상태 vs 전역 상태
+| | 지역 상태 (`useState`) | 전역 상태 (`Context`) |
+| --- | --- | --- |
+| 범위 | 그 컴포넌트와 props 로 받은 자식 | Provider 아래의 **모든** 컴포넌트 |
+| 예시 | 폼 입력값, 필터, 별점 hover | 알림, 테마, 로그인 사용자 |
+| 판단 기준 | 한 화면에서만 쓰임 | **여러 페이지/멀리 떨어진 컴포넌트**가 함께 씀 |
+
+> 모든 상태를 전역으로 올리지 않았습니다. 필터·폼처럼 한 페이지에서만 쓰는 상태는 그대로 지역 상태로 두고,
+> "페이지를 넘나드는 것(알림)"과 "앱 전체에 영향을 주는 것(테마)"만 전역으로 올렸습니다.
+
+### 1) 알림 — `src/contexts/ToastContext.jsx`
+**도입 전 문제:** 등록 페이지에서 "저장되었습니다"를 띄우고 싶은데, 저장 직후 상세 페이지로 이동하면 등록 페이지가 사라지면서 그 페이지의 state 도 사라집니다.
+그래서 이전에는 `navigate(path, { state: { flash } })` 로 메시지를 URL 이동 정보에 실어 보내고, 받는 페이지마다 꺼내서 `<Toast>` 를 직접 그려야 했습니다.
+
+**도입 후:**
+```jsx
+// main.jsx — Provider 가 <BrowserRouter>(라우트) 바깥에 있음
+<ToastProvider>
+  <BrowserRouter><App /></BrowserRouter>
+</ToastProvider>
+
+// 어느 페이지에서든
+const { showToast } = useToast();
+showToast('새 기록이 저장되었습니다.');
+navigate(`/books/${id}`);   // 페이지가 바뀌어도 알림은 그대로 보인다
+```
+- 알림 목록 state(`toasts`)는 **ToastProvider 가 소유** → 페이지가 언마운트돼도 살아 있음
+- 받는 쪽 페이지는 알림에 대해 아무것도 몰라도 됨 (결합도 감소)
+- 여러 알림이 동시에 뜨면 쌓여서 표시되고, 각자 3초 뒤 사라짐
+- `value` 를 `useMemo` 로 감싸고 `showToast` 를 `useCallback` 으로 고정 → 알림이 추가돼도 `useToast()` 를 쓰는 페이지들은 불필요하게 리렌더링되지 않음
+
+### 2) 테마 — `src/contexts/ThemeContext.jsx`
+흐름: **클릭 → 전역 state 변경 → effect → DOM/저장소 동기화 → CSS 변수 전환**
+1. 헤더의 `ThemeToggle` 클릭 → `toggleTheme()` → `theme` state 가 `'dark'` 로 변경
+2. `useEffect([theme])` 실행 → `<html data-theme="dark">` 설정 + `localStorage` 저장
+3. CSS 의 `:root[data-theme='dark']` 가 색상 변수(`--color-bg` 등)를 바꿔 **앱 전체 색이 한 번에** 바뀜
+4. 새로고침 시 `useState(getInitialTheme)` 가 `localStorage` 값을 읽어 복원
+   (`index.html` 의 작은 스크립트가 React 보다 먼저 적용해 흰 화면 깜빡임 방지)
+
+`ThemeToggle` 은 props 를 하나도 받지 않습니다. `Layout → ThemeToggle` 으로 테마 값을 내려줄 필요 없이 `useTheme()` 으로 직접 꺼내 씁니다 — 이것이 **prop drilling 해결**입니다.
